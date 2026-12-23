@@ -1,4 +1,12 @@
-import {Component, HostListener, OnInit} from '@angular/core';
+import { afterNextRender, ApplicationRef, Component, ElementRef, HostListener, inject, Injector, ViewChild } from '@angular/core';
+
+declare global {
+  interface Window {
+    Calendly?: {
+      initPopupWidget(options: { url: string }): void;
+    };
+  }
+}
 
 @Component({
   selector: 'app-root',
@@ -6,37 +14,61 @@ import {Component, HostListener, OnInit} from '@angular/core';
   styleUrls: ['./app.component.sass'],
   standalone: false
 })
-export class AppComponent implements OnInit {
-  class = 'on';
-  tClass = 'nav-toggle';
+export class AppComponent {
+  @ViewChild('menuButton') private menuButton: ElementRef<HTMLButtonElement>;
+  private readonly injector = inject(Injector);
 
-  @HostListener('window:scroll')
-  checkScroll(): void {
-    this.class = 'on';
-    this.tClass = 'nav-toggle';
-    this.changeMenu();
+  menuOpen = false;
+
+  constructor() {
+    const app = inject(ApplicationRef);
+    afterNextRender(async () => {
+      await app.whenStable();
+      // Earlier timelines can move the selected section while the first reads finish.
+      const target = document.querySelector<HTMLElement>('#main > section:target:focus');
+      if (target && target.getBoundingClientRect().top > 0) {
+        target.scrollIntoView({ behavior: 'instant' });
+      }
+    });
   }
 
-  scroll(e: any, id: string): void {
-    e.preventDefault();
-    document.getElementById(id).scrollIntoView({behavior: 'smooth'});
+  get mobile(): boolean {
+    return window.innerWidth <= 992;
   }
 
-  toggleClass(e: any): void {
-    e.preventDefault();
-    if (this.class === 'on') {
-      this.class = 'of';
-      this.tClass = 'nav-toggle active';
-    } else {
-      this.class = 'on';
-      this.tClass = 'nav-toggle';
+  @HostListener('window:resize')
+  onResize(): void {
+    if (!this.mobile) {
+      this.menuOpen = false;
     }
-    this.changeMenu();
   }
 
-  changeMenu(): void {
-    document.getElementsByTagName('body')[0].setAttribute('class', this.class);
+  onNavigate(id: string): void {
+    if (this.menuOpen) {
+      this.menuOpen = false;
+      // The target cannot receive focus until Angular removes inert from main.
+      afterNextRender(() => document.getElementById(id)?.focus({ preventScroll: true }), { injector: this.injector });
+    }
   }
 
-  ngOnInit(): void {}
+  @HostListener('document:keydown.escape')
+  closeMenu(): void {
+    if (this.menuOpen) {
+      this.menuOpen = false;
+      this.menuButton.nativeElement.focus();
+    }
+  }
+
+  bookCall(event: MouseEvent): void {
+    if (!window.Calendly?.initPopupWidget || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    try {
+      window.Calendly.initPopupWidget({ url: (event.currentTarget as HTMLAnchorElement).href });
+      event.preventDefault();
+    } catch {
+      // Keep the link's default navigation if the widget cannot open.
+    }
+  }
 }

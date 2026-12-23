@@ -1,5 +1,5 @@
-import {Component, OnInit} from '@angular/core';
-import {FbService} from '../services/firebase/fb.service';
+import { Component, inject, resource } from '@angular/core';
+import { FbService } from '../services/firebase/fb.service';
 
 @Component({
   selector: 'app-projects',
@@ -7,15 +7,7 @@ import {FbService} from '../services/firebase/fb.service';
   styleUrls: ['./projects.component.sass'],
   standalone: false
 })
-export class ProjectsComponent implements OnInit {
-
-  items = [];
-
-  constructor(public fbService: FbService) {
-  }
-
-  ngOnInit(): void {
-    this.items = this.fbService.getData('project');
-  }
-
+export class ProjectsComponent {
+  private readonly fbService = inject(FbService);
+  readonly projects = resource({ loader: () => this.fbService.getData('project') });
 }

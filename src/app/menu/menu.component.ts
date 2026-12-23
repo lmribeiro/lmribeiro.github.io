@@ -1,4 +1,6 @@
-import {Component, HostListener, OnInit} from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, inject, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { auditTime, fromEvent, merge } from 'rxjs';
 
 @Component({
   selector: 'app-menu',
@@ -6,67 +8,44 @@ import {Component, HostListener, OnInit} from '@angular/core';
   styleUrls: ['./menu.component.sass'],
   standalone: false
 })
-export class MenuComponent implements OnInit {
-  class = 'about';
-  date = new Date().getFullYear();
+export class MenuComponent implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+  readonly navigate = output<string>();
+  readonly activeSection = signal('about');
+  readonly date = new Date().getFullYear();
 
-  my = {
+  readonly my = {
     name: 'Luis Ribeiro',
     position: 'Software Developer',
-    location: 'from Portugal',
     avatar: 'https://avatars1.githubusercontent.com/u/4492981'
   };
 
-  menuItems = [
-    {
-      name: 'About',
-      id: 'about',
-    },
-    {
-      name: 'Education',
-      id: 'education',
-    },
-    {
-      name: 'Experience',
-      id: 'experience',
-    },
-    {
-      name: 'Featured Work',
-      id: 'work',
-    }
+  readonly menuItems = [
+    { name: 'About', id: 'about' },
+    { name: 'Education', id: 'education' },
+    { name: 'Experience', id: 'experience' },
+    { name: 'Featured Work', id: 'work' }
   ];
 
-  ngOnInit(): void {
-  }
-
-  @HostListener('window:scroll')
-  checkOffsetTop(): void {
-    const aboutOffset = document.getElementById('about').offsetTop;
-    const educationOffset = document.getElementById('education').offsetTop;
-    const experienceOffset = document.getElementById('experience').offsetTop;
-    const workOffset = document.getElementById('work').offsetTop;
-    const pageYOffset = window.pageYOffset;
-
-    if (pageYOffset >= aboutOffset && pageYOffset < educationOffset) {
-      this.class = 'about';
-    } else if (pageYOffset >= educationOffset && pageYOffset < experienceOffset) {
-      this.class = 'education';
-    } else if (pageYOffset >= experienceOffset && pageYOffset < workOffset) {
-      this.class = 'experience';
-    } else if (pageYOffset >= workOffset) {
-      this.class = 'work';
-    } else {
-      this.class = 'about';
+  ngAfterViewInit(): void {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('#main > section'));
+    if (!sections.length) {
+      return;
     }
-  }
 
-  constructor() {
-  }
+    const updateSection = () => {
+      const bottom = document.documentElement.scrollHeight - window.innerHeight;
+      const atEnd = bottom > 0 && window.scrollY >= bottom - 1;
+      const offset = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0;
+      const active = atEnd
+        ? sections.find(section => section.matches(':target') && section.getBoundingClientRect().top >= -1) ?? sections.at(-1)
+        : sections.find(section => section.getBoundingClientRect().bottom > offset + 1);
+      this.activeSection.set(active?.id ?? 'about');
+    };
 
-  scroll(e: any, id: string): void {
-    e.preventDefault();
-    this.class = id;
-    document.getElementById(id).scrollIntoView({behavior: 'smooth'});
+    updateSection();
+    merge(fromEvent(window, 'scroll'), fromEvent(window, 'resize'), fromEvent(window, 'hashchange'))
+      .pipe(auditTime(50), takeUntilDestroyed(this.destroyRef))
+      .subscribe(updateSection);
   }
-
 }

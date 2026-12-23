@@ -1,22 +1,27 @@
-<aside id="aside" role="complementary">
+<aside id="aside">
   <div id="me" class="text-center">
     <div>
-      <a href="#" (click)="scroll($event, 'page')">
-        <img class="avatar-img" src="{{ my.avatar }}" alt="{{ my.name }}" height="150" width="150">
+      <a href="#about" (click)="navigate.emit('about')">
+        <img class="avatar-img" src="{{ my.avatar }}" alt="{{ my.name }}" height="112" width="112">
       </a>
     </div>
-    <h1 id="logo" class="text-center">
-      <a href="#" (click)="scroll($event, 'page')">{{ my.name }}</a>
-    </h1>
+    <p id="logo" class="text-center">
+      <a href="#about" (click)="navigate.emit('about')">{{ my.name }}</a>
+    </p>
     <span class="position">{{ my.position }}</span>
   </div>
 
-  <nav id="main-menu" role="navigation" class="navbar">
-    <div id="navbar" class="collapse">
+  <nav id="main-menu" aria-label="Portfolio">
+    <div id="navbar">
       <ul>
-        <li *ngFor="let item of menuItems">
-          <a href="#" class="{{class == item.id ? 'active' : ''}}" (click)="scroll($event, item.id)">{{ item.name }}</a>
-        </li>
+        @for (item of menuItems; track item.id) {
+          <li>
+            <a [href]="'#' + item.id"
+               [class.active]="activeSection() === item.id"
+               [attr.aria-current]="activeSection() === item.id ? 'location' : null"
+               (click)="navigate.emit(item.id)">{{ item.name }}</a>
+          </li>
+        }
       </ul>
     </div>
   </nav>

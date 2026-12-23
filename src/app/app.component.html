@@ -1,68 +1,68 @@
 <div id="page">
-  <div class="container-wrap">
-    <a
-      href="#"
-      [ngClass]="tClass"
-      [attr.aria-label]="class === 'of' ? 'Close menu' : 'Open menu'"
-      [attr.title]="class === 'of' ? 'Close menu' : 'Open menu'"
-      (click)="toggleClass($event)">
-      <i></i>
-    </a>
+  <div class="container-wrap" [class.menu-open]="menuOpen">
+    <button
+      #menuButton
+      type="button"
+      class="nav-toggle"
+      [class.active]="menuOpen"
+      aria-controls="aside"
+      [attr.aria-expanded]="menuOpen"
+      [attr.aria-label]="menuOpen ? 'Close menu' : 'Open menu'"
+      [attr.title]="menuOpen ? 'Close menu' : 'Open menu'"
+      (click)="menuOpen = !menuOpen">
+      <i aria-hidden="true"></i>
+    </button>
 
-    <app-menu></app-menu>
+    @if (menuOpen) {
+      <div class="menu-backdrop" aria-hidden="true" (click)="closeMenu()"></div>
+    }
+    <app-menu [attr.inert]="mobile && !menuOpen ? '' : null" (navigate)="onNavigate($event)"></app-menu>
 
-    <div id="main">
-
-      <section class="section mt-5 mb-5" id="about">
+    <main id="main" [attr.inert]="menuOpen ? '' : null">
+      <section class="section" id="about" tabindex="-1">
         <div class="narrow-content">
-          <div class="row">
-            <div class="col-md-12">
-              <div class="row row-bottom-padded-sm">
-                <div class="col-md-12">
-                  <div class="about-desc">
-                    <h1>Hi there 👋</h1>
-                  </div>
-                  <p class="text-justify"><strong>I'm Luís</strong>, a Software Engineer with focus on the web platform and
-                    cross-platform mobile app development. I work mostly making robust high end web apps, and hybrid mobile apps with native-quality. First do it,
-                    then do it right, then do it better. This is one fundamental I always keep in mind.</p>
-                  <p>I'm currently working as Head of App Development <a href="https://grupopie.com/" target="new">@grupopie</a>.</p>
-                </div>
-              </div>
+          <h1>Hi there 👋</h1>
+          <p><strong>I'm Luís</strong>, a Software Engineer with focus on the web platform and
+            cross-platform mobile app development. I work mostly making robust high end web apps, and hybrid mobile apps with native-quality. First do it,
+            then do it right, then do it better. This is one fundamental I always keep in mind.</p>
+          <p>I'm currently working as Head of App Development <a href="https://grupopie.com/" target="_blank" rel="noopener noreferrer">@grupopie</a>.</p>
 
-              <div class="row">
-                <div class="col-md-12">
-                <div class="hire">
-                    <h2>Have a project? <br/>Let's talk and see how I can help.</h2>
-                    <a href="" onclick="Calendly.initPopupWidget({url: 'https://calendly.com/lribeiro'});return false;" class="btn-hire btn btn-outline">Book a Call</a>
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-md-12 mt-5">
-                <div class="text-center">
-                  <br/>
-                  <p><strong>Still not convinced?</strong></p>
-                  <p><a href="#" (click)="scroll($event, 'work')" class="btn btn-primary">Check out my featured work</a>
-                  </p>
-                </div>
-              </div>
+          <div class="hire">
+            <div>
+              <h2>Have a project?</h2>
+              <p>Let's talk and see how I can help.</p>
             </div>
+            <a class="btn btn-hire" href="https://calendly.com/lribeiro" (click)="bookCall($event)">
+              Book a Call
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
+                <path d="M4 14 14 4M4 4h10v10"/>
+              </svg>
+            </a>
+          </div>
+
+          <div class="featured-work">
+            <p>Still not convinced?</p>
+            <a class="btn btn-primary" href="#work">
+              Check out my featured work
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
+                <path d="M9 2v14M3 10l6 6 6-6"/>
+              </svg>
+            </a>
           </div>
         </div>
       </section>
 
-      <section class="section" id="education">
+      <section class="section" id="education" tabindex="-1">
         <app-timeline resource="education"></app-timeline>
       </section>
 
-      <section class="section" id="experience">
+      <section class="section" id="experience" tabindex="-1">
         <app-timeline resource="experience"></app-timeline>
       </section>
 
-      <section class="section" id="work">
+      <section class="section" id="work" tabindex="-1">
         <app-projects></app-projects>
       </section>
-
-    </div>
+    </main>
   </div>
 </div>

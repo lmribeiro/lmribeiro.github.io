@@ -1,33 +1,37 @@
 # lribeiro.js.org
 
-My personal web page.
+Personal portfolio built with Angular 21 and TypeScript 5.9.
 
-<img src="https://firebasestorage.googleapis.com/v0/b/lribeiro-js-org.appspot.com/o/lribeirojsorg.png?alt=media&token=45a81815-3c6c-48cf-9c66-b2bb5d3bf853" alt="lribeiro" />
+## Local development
 
-##
+Use Node.js 22.20.0 and npm 10.9.3 to reproduce the tested setup.
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 10.0.6.
+```sh
+npm ci
+npm start
+```
 
-## Development server
+Open [localhost:4200](http://localhost:4200/). The development server reads the same public Firestore collections as the published site. Unit tests mock the Firebase SDK and make no Firestore requests.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+## Verification
 
-## Code scaffolding
+```sh
+npm test -- --watch=false
+npm run build -- --configuration development
+```
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+The Angular test builder runs Vitest with jsdom. The development build writes to `dist/lribeiro/`. Use `npm run watch` to rebuild it when source files change.
 
-## Build
+Check keyboard navigation and the mobile menu at 320 px wide and in landscape. Verify that links to sections work while data is loading. If the Calendly widget is unavailable, the booking link should open the scheduling page directly.
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+## Production build
 
-## Running unit tests
+```sh
+npm run build
+```
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+The default build regenerates the tracked GitHub Pages files in `docs/`, including `CNAME`. Edit the source in `src/` and review the generated changes before publishing. The build downloads the Google Fonts stylesheet.
 
-## Running end-to-end tests
+Both builds load the modular Firestore Lite SDK through `src/app/services/firebase/portfolio-data.ts`. The browser reads the `project`, `experience` and `education` collections in ascending `position` order. Each document needs a `position` field. Firestore security rules control access.
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+These are one-time reads that require a network connection. If a request fails, visitors can retry that section independently.

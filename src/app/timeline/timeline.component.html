@@ -1,65 +1,47 @@
 <div class="narrow-content">
-  <div class="row">
-    <div class="col-md-6 col-md-offset-3 col-md-pull-3">
-      <h2 class="heading">{{ resource }}</h2>
-    </div>
-  </div>
-  <div class="row">
-    <div class="col-md-12">
-      <div class="timeline">
-        <article class="timeline-entry" *ngFor="let item of items">
+  <h2 class="heading">{{ resource() }}</h2>
 
-          <div *ngIf="resource == 'education'" class="timeline-entry-inner">
+  @if (entries.isLoading()) {
+    <p role="status">Loading {{ resource() }}…</p>
+  } @else if (entries.error()) {
+    <p role="alert">Could not load {{ resource() }}.</p>
+    <button type="button" class="btn btn-primary" (click)="entries.reload()">Try again</button>
+  } @else if (entries.value()?.length) {
+    <div class="timeline">
+      @for (item of entries.value(); track item.id) {
+        <article class="timeline-entry">
+          @if (item.image && item.link) {
+            <a class="timeline-icon" [href]="item.link" target="_blank" rel="noreferrer">
+              <img [src]="item.image" [alt]="item.organization || item.title" height="40" width="40" loading="lazy" decoding="async">
+            </a>
+          } @else if (item.image) {
             <div class="timeline-icon">
-              <a href="{{ item.school_webpage }}" target="_blank" rel="noreferrer">
-                <img src="{{ item.school_image }}" alt="{{ item.school }}" height="40" width="40"/>
-              </a>
+              <img [src]="item.image" [alt]="item.organization" height="40" width="40" loading="lazy" decoding="async">
             </div>
-            <div class="timeline-text">
-
-              <h2>{{ item.degree }}</h2>
-              <div>
-                <a href="{{ item.school_webpage }}" target="_blank" rel="noreferrer">
-                  {{ item.school }}
-                </a> - {{ item.field_of_study }}
-              </div>
-              <div>
-                <small>{{ item.year_start }} - {{ item.year_end }}</small>
-              </div>
-              <p [innerHtml]="item.description"></p>
+          } @else {
+            <span class="timeline-marker" aria-hidden="true"></span>
+          }
+          <div class="timeline-text">
+            <h3>{{ item.title }}</h3>
+            <div>
+              @if (item.link && item.organization) {
+                <a [href]="item.link" target="_blank" rel="noreferrer">{{ item.organization }}</a>
+              } @else {
+                {{ item.organization }}
+              }
+              {{ item.organization && item.detail ? ' - ' : '' }}{{ item.detail }}
             </div>
-          </div>
-
-          <div *ngIf="resource == 'experience'" class="timeline-entry-inner">
-            <div class="timeline-icon">
-              <a href="{{ item.company_webpage ? item.company_webpage : '#' }}" target="_blank" rel="noreferrer">
-                <img src="{{ item.company_image }}" alt="{{ item.company }}"/>
-              </a>
-            </div>
-            <div class="timeline-text">
-
-              <h2>{{ item.job }}</h2>
-              <div>
-                <a href="{{ item.company_webpage ? item.company_webpage : '#' }}" target="_blank" rel="noreferrer">
-                  {{ item.company }}
-                </a> - {{ item.company_location }}
-              </div>
-              <div>
-                <small>{{ item.date_start }}
-                  - {{ item.date_end }}</small>
-              </div>
-              <p [innerHtml]="item.job_description"></p>
-            </div>
+            @if (item.start || item.end) {
+              <small>{{ item.start }}{{ item.start && item.end ? ' - ' : '' }}{{ item.end }}</small>
+            }
+            @if (item.description) {
+              <div class="timeline-description" [innerHTML]="item.description"></div>
+            }
           </div>
         </article>
-
-        <article class="timeline-entry begin">
-          <div class="timeline-entry-inner">
-            <div class="timeline-icon color-none">
-            </div>
-          </div>
-        </article>
-      </div>
+      }
     </div>
-  </div>
+  } @else {
+    <p role="status">No {{ resource() }} entries have been published yet.</p>
+  }
 </div>
